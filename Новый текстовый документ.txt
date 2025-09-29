@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Викторина</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: #f0f0f0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            text-shadow: 0 0 10px rgba(0, 150, 255, 0.7);
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            color: #a0e7ff;
+        }
+        
+        .game-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        
+        .category {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(5px);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .category-title {
+            font-weight: bold;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4facfe;
+            text-shadow: 0 0 5px rgba(79, 172, 254, 0.5);
+        }
+        
+        .question-cell {
+            background: linear-gradient(135deg, #1a2a6c, #2a3a9c);
+            height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.7rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            color: #ffcc00;
+            text-shadow: 0 0 5px rgba(255, 204, 0, 0.5);
+        }
+        
+        .question-cell:hover {
+            background: linear-gradient(135deg, #2a3a9c, #3a4aac);
+            transform: scale(1.05);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+        }
+        
+        .question-cell.used {
+            background: rgba(50, 50, 50, 0.5);
+            color: #666;
+            cursor: default;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .players-panel {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .player {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(5px);
+            padding: 20px 35px;
+            border-radius: 12px;
+            text-align: center;
+            min-width: 220px;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+        
+        .player.active {
+            box-shadow: 0 0 20px #4facfe;
+            border: 1px solid #4facfe;
+            transform: translateY(-5px);
+        }
+        
+        .player-name {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+            color: #ffcc00;
+        }
+        
+        .player-name:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .player-name-edit {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            background: transparent;
+            border: 1px solid #4facfe;
+            color: white;
+            text-align: center;
+            width: 100%;
+            padding: 8px;
+            border-radius: 5px;
+        }
+        
+        .player-score {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #4facfe;
+            text-shadow: 0 0 5px rgba(79, 172, 254, 0.5);
+        }
+        
+        .player-controls {
+            margin-top: 15px;
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+        
+        .player-controls button {
+            padding: 8px 15px;
+            font-size: 0.9rem;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #0f2027, #203a43);
+            padding: 35px;
+            border-radius: 15px;
+            width: 80%;
+            max-width: 800px;
+            position: relative;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: white;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color 0.3s;
+        }
+        
+        .close-modal:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .question-text {
+            font-size: 2rem;
+            margin-bottom: 35px;
+            text-align: center;
+            min-height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.5;
+            color: #ffcc00;
+            text-shadow: 0 0 5px rgba(255, 204, 0, 0.5);
+        }
+        
+        .answer-input {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .modal-controls {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .edit-panel {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(5px);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+            display: none;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .edit-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .edit-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .edit-cell {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .edit-input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .edit-textarea {
+            width: 100%;
+            height: 100px;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            resize: vertical;
+        }
+        
+        .correct-answer {
+            color: #4CAF50;
+            font-weight: bold;
+            margin-top: 25px;
+            text-align: center;
+            font-size: 1.4rem;
+            display: none;
+            text-shadow: 0 0 5px rgba(76, 175, 80, 0.5);
+        }
+        
+        .cloud-controls {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(5px);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .game-code {
+            font-size: 1.7rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 15px 0;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            color: #ffcc00;
+            text-shadow: 0 0 5px rgba(255, 204, 0, 0.5);
+        }
+        
+        .status-message {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+            font-weight: bold;
+        }
+        
+        .status-success {
+            background: rgba(76, 175, 80, 0.3);
+            border: 1px solid #4CAF50;
+            display: block;
+            color: #a5d6a7;
+        }
+        
+        .status-error {
+            background: rgba(244, 67, 54, 0.3);
+            border: 1px solid #f44336;
+            display: block;
+            color: #ffabab;
+        }
+        
+        .players-edit-panel {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(5px);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 25px;
+            display: none;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .players-edit-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .players-edit-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 20px;
+        }
+        
+        .player-edit-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .password-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .password-content {
+            background: linear-gradient(135deg, #0f2027, #203a43);
+            padding: 40px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+        
+        .password-title {
+            font-size: 2rem;
+            margin-bottom: 25px;
+            color: #4facfe;
+            text-shadow: 0 0 5px rgba(79, 172, 254, 0.5);
+        }
+        
+        .password-input {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            text-align: center;
+        }
+        
+        .password-error {
+            color: #f44336;
+            margin-bottom: 20px;
+            display: none;
+            font-weight: bold;
+        }
+        
+        /* Новый стиль для сообщения об ошибке в модальном окне */
+        .answer-error {
+            color: #f44336;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+        
+        @media (max-width: 900px) {
+            .game-board {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .edit-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .game-board {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .players-panel {
+                flex-direction: column;
+            }
+            
+            .edit-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .modal-content {
+                padding: 25px;
+            }
+        }
+    </style>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Викторина</h1>
+        </header>
+        
+        <div class="cloud-controls">
+            <div class="game-code">Код игры: <span id="game-code">0000</span></div>
+            <div id="status-message" class="status-message"></div>
+            <div class="game-controls">
+                <button id="create-game">Создать новую игру</button>
+                <button id="join-game">Присоединиться к игре</button>
+            </div>
+        </div>
+        
+        <div class="game-controls">
+            <button id="edit-mode">Режим редактирования</button>
+            <button id="edit-players">Редактировать игроков</button>
+            <button id="reset-game">Сбросить игру</button>
+        </div>
+        
+        <div class="game-board" id="game-board">
+            <!-- Игровое поле будет сгенерировано скриптом -->
+        </div>
+        
+        <div class="players-panel" id="players-panel">
+            <!-- Панель игроков будет сгенерирована скриптом -->
+        </div>
+        
+        <div class="players-edit-panel" id="players-edit-panel">
+            <div class="players-edit-controls">
+                <button id="add-player">Добавить игрока</button>
+                <button id="save-players">Сохранить изменения</button>
+                <button id="cancel-players-edit">Отменить</button>
+            </div>
+            <div class="players-edit-grid" id="players-edit-grid">
+                <!-- Редактируемые игроки будут сгенерированы скриптом -->
+            </div>
+        </div>
+        
+        <div class="edit-panel" id="edit-panel">
+            <div class="edit-controls">
+                <button id="save-changes">Сохранить изменения в облако</button>
+                <button id="cancel-edit">Отменить редактирование</button>
+            </div>
+            <div class="edit-grid" id="edit-grid">
+                <!-- Редактируемая сетка будет сгенерирована скриптом -->
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="question-modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-modal">×</button>
+            <div class="question-text" id="question-text">Текст вопроса появится здесь</div>
+            <input type="text" class="answer-input" id="answer-input" placeholder="Введите ваш ответ...">
+            <!-- Новый элемент для отображения ошибки -->
+            <div class="answer-error" id="answer-error">Ответ неверен! Попробуйте еще раз.</div>
+            <div class="correct-answer" id="correct-answer">Правильный ответ: </div>
+            <div class="modal-controls">
+                <button id="submit-answer">Ответить</button>
+                <button id="show-answer">Показать ответ</button>
+                <button id="next-question">Следующий вопрос</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="join-modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-join-modal">×</button>
+            <h2>Присоединиться к игре</h2>
+            <input type="text" class="answer-input" id="game-code-input" placeholder="Введите код игры (4 цифры)" maxlength="4">
+            <div class="modal-controls">
+                <button id="confirm-join">Присоединиться</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="password-modal" id="password-modal">
+        <div class="password-content">
+            <h2 class="password-title">Введите пароль для доступа</h2>
+            <input type="password" class="password-input" id="password-input" placeholder="Введите пароль">
+            <div class="password-error" id="password-error">Неверный пароль! Попробуйте снова.</div>
+            <div class="modal-controls">
+                <button id="submit-password">Подтвердить</button>
+                <button id="cancel-password">Отмена</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Сначала объявляем все переменные
+        let gameData = null;
+        let gameBoard = null;
+        let playersPanel = null;
+        let editPanel = null;
+        let editGrid = null;
+        let questionModal = null;
+        let questionText = null;
+        let answerInput = null;
+        let correctAnswer = null;
+        let gameCodeElement = null;
+        let joinModal = null;
+        let gameCodeInput = null;
+        let statusMessage = null;
+        let playersEditPanel = null;
+        let playersEditGrid = null;
+        let passwordModal = null;
+        let passwordInput = null;
+        let passwordError = null;
+        let closeModal = null;
+        let closeJoinModal = null;
+        let answerError = null;
+        
+        // Пароль для доступа к редактированию
+        const EDIT_PASSWORD = "mgimoodin";
+        let pendingAction = null; // Для хранения действия после успешного ввода пароля
+
+        // Конфигурация Firebase для вашей базы данных
+        const firebaseConfig = {
+            apiKey: "AIzaSyBIQyK847NXVe8-CLudPgvqFKUto2kvmH4",
+            authDomain: "mgimo-eng.firebaseapp.com",
+            databaseURL: "https://mgimo-eng-default-rtdb.firebaseio.com",
+            projectId: "mgimo-eng",
+            storageBucket: "mgimo-eng.firebasestorage.app",
+            messagingSenderId: "956928116939",
+            appId: "1:956928116939:web:8a820c526a3e4243cf734e"
+        };
+
+        // Инициализация Firebase
+        try {
+            firebase.initializeApp(firebaseConfig);
+            console.log("Firebase инициализирован");
+        } catch (error) {
+            console.error("Ошибка инициализации Firebase:", error);
+        }
+
+        // Показать статус сообщение
+        function showStatus(message, type = "success") {
+            if (!statusMessage) {
+                console.error("statusMessage не инициализирован");
+                return;
+            }
+            statusMessage.textContent = message;
+            statusMessage.className = "status-message";
+            statusMessage.classList.add(type === "success" ? "status-success" : "status-error");
+            statusMessage.style.display = 'block';
+            
+            setTimeout(() => {
+                if (statusMessage) {
+                    statusMessage.style.display = 'none';
+                }
+            }, 5000);
+        }
+
+        // Проверка пароля
+        function checkPassword() {
+            const enteredPassword = passwordInput.value.trim();
+            if (enteredPassword === EDIT_PASSWORD) {
+                passwordModal.style.display = 'none';
+                passwordInput.value = '';
+                passwordError.style.display = 'none';
+                
+                // Выполняем отложенное действие
+                if (pendingAction === "editMode") {
+                    toggleEditMode();
+                } else if (pendingAction === "editPlayers") {
+                    togglePlayersEditMode();
+                }
+                
+                pendingAction = null;
+            } else {
+                passwordError.style.display = 'block';
+                passwordInput.value = '';
+                passwordInput.focus();
+            }
+        }
+
+        // Показать модальное окно пароля
+        function showPasswordModal(action) {
+            pendingAction = action;
+            passwordModal.style.display = 'flex';
+            passwordInput.focus();
+        }
+
+        // Инициализация переменных после загрузки DOM
+        function initializeVariables() {
+            gameBoard = document.getElementById('game-board');
+            playersPanel = document.getElementById('players-panel');
+            editPanel = document.getElementById('edit-panel');
+            editGrid = document.getElementById('edit-grid');
+            questionModal = document.getElementById('question-modal');
+            questionText = document.getElementById('question-text');
+            answerInput = document.getElementById('answer-input');
+            correctAnswer = document.getElementById('correct-answer');
+            gameCodeElement = document.getElementById('game-code');
+            joinModal = document.getElementById('join-modal');
+            gameCodeInput = document.getElementById('game-code-input');
+            statusMessage = document.getElementById('status-message');
+            playersEditPanel = document.getElementById('players-edit-panel');
+            playersEditGrid = document.getElementById('players-edit-grid');
+            passwordModal = document.getElementById('password-modal');
+            passwordInput = document.getElementById('password-input');
+            passwordError = document.getElementById('password-error');
+            closeModal = document.getElementById('close-modal');
+            closeJoinModal = document.getElementById('close-join-modal');
+            answerError = document.getElementById('answer-error');
+
+            // Инициализация игровых данных
+            gameData = {
+                categories: [
+                    { title: "История", questions: [
+                        { value: 100, question: "Кто был первым президентом России?", answer: "Борис Ельцин" },
+                        { value: 200, question: "В каком году началась Вторая мировая война?", answer: "1939" },
+                        { value: 300, question: "Как звали первого царя из династии Романовых?", answer: "Михаил Фёдорович" },
+                        { value: 400, question: "Какой город был столицей Древней Руси?", answer: "Киев" },
+                        { value: 500, question: "В каком году произошла Куликовская битва?", answer: "1380" }
+                    ]},
+                    { title: "География", questions: [
+                        { value: 100, question: "Какая самая длинная река в мире?", answer: "Нил" },
+                        { value: 200, question: "В какой стране находится город Барселона?", answer: "Испания" },
+                        { value: 300, question: "Как называется самое глубокое озеро в мире?", answer: "Байкал" },
+                        { value: 400, question: "Столица Австралии?", answer: "Канберра" },
+                        { value: 500, question: "Какая пустыня является самой большой в мире?", answer: "Сахара" }
+                    ]},
+                    { title: "Наука", questions: [
+                        { value: 100, question: "Сколько планет в Солнечной системе?", answer: "8" },
+                        { value: 200, question: "Какой химический элемент обозначается символом O?", answer: "Кислород" },
+                        { value: 300, question: "Кто открыл закон всемирного тяготения?", answer: "Исаак Ньютон" },
+                        { value: 400, question: "Как называется самая большая часть клетки?", answer: "Ядро" },
+                        { value: 500, question: "Какой газ составляет большую часть атмосферы Земли?", answer: "Азот" }
+                    ]},
+                    { title: "Искусство", questions: [
+                        { value: 100, question: "Кто написал картину 'Чёрный квадрат'?", answer: "Казимир Малевич" },
+                        { value: 200, question: "Какой композитор написал 'Лунную сонату'?", answer: "Людвиг ван Бетховен" },
+                        { value: 300, question: "В каком веке жил Леонардо да Винчи?", answer: "15-16 века" },
+                        { value: 400, question: "Кто автор романа 'Война и мир'?", answer: "Лев Толстой" },
+                        { value: 500, question: "Какой художник отрезал себе ухо?", answer: "Винсент ван Гог" }
+                    ]},
+                    { title: "Спорт", questions: [
+                        { value: 100, question: "В каком виде спорта используется шайба?", answer: "Хоккей" },
+                        { value: 200, question: "Сколько игроков в баскетбольной команде на площадке?", answer: "5" },
+                        { value: 300, question: "Кто выиграл чемпионат мира по футболу в 2018 году?", answer: "Франция" },
+                        { value: 400, question: "В каком году прошли Олимпийские игры в Москве?", answer: "1980" },
+                        { value: 500, question: "Какой теннисист выиграл наибольшее количество турниров Большого шлема?", answer: "Новак Джокович" }
+                    ]}
+                ],
+                players: [
+                    { name: "Игрок 1", score: 0, active: true },
+                    { name: "Игрок 2", score: 0, active: false },
+                    { name: "Игрок 3", score: 0, active: false }
+                ],
+                usedQuestions: [],
+                currentQuestion: null,
+                editMode: false,
+                playersEditMode: false,
+                gameCode: null
+            };
+        }
+
+        // Генерация случайного кода игры
+        function generateGameCode() {
+            return Math.floor(1000 + Math.random() * 9000).toString();
+        }
+
+        // Сохранение в Firebase
+        async function saveToFirebase() {
+            if (!gameData.gameCode) {
+                gameData.gameCode = generateGameCode();
+            }
+            
+            try {
+                await firebase.database().ref('games/' + gameData.gameCode).set({
+                    categories: gameData.categories,
+                    players: gameData.players,
+                    usedQuestions: gameData.usedQuestions,
+                    lastUpdated: new Date().toISOString(),
+                    created: new Date().toISOString()
+                });
+                
+                gameCodeElement.textContent = gameData.gameCode;
+                showStatus('Данные успешно сохранены в облако! Код игры: ' + gameData.gameCode);
+                updateURL();
+                return true;
+            } catch (error) {
+                console.error('Ошибка сохранения в Firebase:', error);
+                showStatus('Ошибка сохранения в облако: ' + error.message, "error");
+                return false;
+            }
+        }
+
+        // Загрузка из Firebase
+        async function loadFromFirebase(code = null) {
+            const loadCode = code || gameData.gameCode || gameCodeInput.value;
+            
+            if (!loadCode) {
+                showStatus('Введите код игры', "error");
+                return false;
+            }
+            
+            if (loadCode.length !== 4 || isNaN(loadCode)) {
+                showStatus('Код игры должен состоять из 4 цифр', "error");
+                return false;
+            }
+            
+            try {
+                const snapshot = await firebase.database().ref('games/' + loadCode).once('value');
+                const data = snapshot.val();
+                
+                if (data) {
+                    gameData.categories = data.categories || gameData.categories;
+                    gameData.players = data.players || gameData.players;
+                    gameData.usedQuestions = data.usedQuestions || [];
+                    gameData.gameCode = loadCode;
+                    
+                    gameCodeElement.textContent = gameData.gameCode;
+                    renderGameBoard();
+                    renderPlayersPanel();
+                    showStatus('Данные успешно загружены из облака!');
+                    updateURL();
+                    return true;
+                } else {
+                    showStatus('Игра с таким кодом не найдена', "error");
+                    return false;
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки из Firebase:', error);
+                showStatus('Ошибка загрузки из облака: ' + error.message, "error");
+                return false;
+            }
+        }
+
+        // Обновление URL с кодом игры
+        function updateURL() {
+            if (gameData.gameCode) {
+                const newUrl = window.location.origin + window.location.pathname + '?code=' + gameData.gameCode;
+                window.history.replaceState({}, '', newUrl);
+            }
+        }
+
+        // Создание новой игры в облаке
+        async function createNewGame() {
+            gameData.gameCode = generateGameCode();
+            gameData.usedQuestions = [];
+            gameData.players.forEach(player => player.score = 0);
+            
+            const success = await saveToFirebase();
+            if (success) {
+                renderGameBoard();
+                renderPlayersPanel();
+            }
+        }
+
+        // Редактирование имени игрока
+        function editPlayerName(index) {
+            const playerEl = playersPanel.children[index];
+            const nameEl = playerEl.querySelector('.player-name');
+            const currentName = gameData.players[index].name;
+            
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'player-name-edit';
+            input.value = currentName;
+            
+            input.addEventListener('blur', function() {
+                savePlayerName(index, input.value);
+            });
+            
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    savePlayerName(index, input.value);
+                }
+            });
+            
+            nameEl.replaceWith(input);
+            input.focus();
+        }
+        
+        function savePlayerName(index, newName) {
+            if (newName.trim() !== '') {
+                gameData.players[index].name = newName.trim();
+                renderPlayersPanel();
+                saveToFirebase(); // Автоматически сохраняем изменения в облако
+            }
+        }
+        
+        // Добавление нового игрока
+        function addPlayer() {
+            if (gameData.players.length < 6) { // Максимум 6 игроков
+                gameData.players.push({
+                    name: `Игрок ${gameData.players.length + 1}`,
+                    score: 0,
+                    active: false
+                });
+                renderPlayersEditGrid();
+            } else {
+                showStatus('Максимальное количество игроков - 6', "error");
+            }
+        }
+        
+        // Удаление игрока
+        function removePlayer(index) {
+            if (gameData.players.length > 1) { // Минимум 1 игрок
+                const wasActive = gameData.players[index].active;
+                gameData.players.splice(index, 1);
+                
+                // Если удалили активного игрока, делаем первого игрока активным
+                if (wasActive && gameData.players.length > 0) {
+                    gameData.players[0].active = true;
+                }
+                
+                renderPlayersEditGrid();
+            } else {
+                showStatus('Должен остаться хотя бы один игрок', "error");
+            }
+        }
+        
+        // Переключение активного игрока
+        function setActivePlayer(index) {
+            gameData.players.forEach((player, i) => {
+                player.active = i === index;
+            });
+            renderPlayersPanel();
+        }
+        
+        // Изменение счета игрока
+        function changePlayerScore(index, change) {
+            gameData.players[index].score += change;
+            renderPlayersPanel();
+            saveToFirebase(); // Автоматически сохраняем изменения в облако
+        }
+        
+        // Отрисовка игрового поля
+        function renderGameBoard() {
+            if (!gameBoard) return;
+            
+            gameBoard.innerHTML = '';
+            
+            gameData.categories.forEach((category, categoryIndex) => {
+                // Заголовок категории
+                const categoryEl = document.createElement('div');
+                categoryEl.className = 'category';
+                
+                const titleEl = document.createElement('div');
+                titleEl.className = 'category-title';
+                titleEl.textContent = category.title;
+                categoryEl.appendChild(titleEl);
+                
+                // Ячейки с вопросами
+                category.questions.forEach((question, questionIndex) => {
+                    const questionEl = document.createElement('div');
+                    questionEl.className = 'question-cell';
+                    
+                    // Проверяем, использован ли вопрос
+                    const isUsed = gameData.usedQuestions.some(used => 
+                        used.categoryIndex === categoryIndex && used.questionIndex === questionIndex);
+                    
+                    if (isUsed) {
+                        questionEl.classList.add('used');
+                    } else {
+                        questionEl.textContent = question.value;
+                        questionEl.addEventListener('click', () => showQuestion(categoryIndex, questionIndex));
+                    }
+                    
+                    categoryEl.appendChild(questionEl);
+                });
+                
+                gameBoard.appendChild(categoryEl);
+            });
+        }
+        
+        // Отрисовка панели игроков
+        function renderPlayersPanel() {
+            if (!playersPanel) return;
+            
+            playersPanel.innerHTML = '';
+            
+            gameData.players.forEach((player, index) => {
+                const playerEl = document.createElement('div');
+                playerEl.className = 'player';
+                
+                if (player.active) {
+                    playerEl.classList.add('active');
+                }
+                
+                const nameEl = document.createElement('div');
+                nameEl.className = 'player-name';
+                nameEl.textContent = player.name;
+                nameEl.addEventListener('click', () => editPlayerName(index));
+                playerEl.appendChild(nameEl);
+                
+                const scoreEl = document.createElement('div');
+                scoreEl.className = 'player-score';
+                scoreEl.textContent = player.score;
+                playerEl.appendChild(scoreEl);
+                
+                const controlsEl = document.createElement('div');
+                controlsEl.className = 'player-controls';
+                
+                const setActiveBtn = document.createElement('button');
+                setActiveBtn.textContent = 'Активен';
+                setActiveBtn.addEventListener('click', () => setActivePlayer(index));
+                controlsEl.appendChild(setActiveBtn);
+                
+                const addScoreBtn = document.createElement('button');
+                addScoreBtn.textContent = '+100';
+                addScoreBtn.addEventListener('click', () => changePlayerScore(index, 100));
+                controlsEl.appendChild(addScoreBtn);
+                
+                const subtractScoreBtn = document.createElement('button');
+                subtractScoreBtn.textContent = '-100';
+                subtractScoreBtn.addEventListener('click', () => changePlayerScore(index, -100));
+                controlsEl.appendChild(subtractScoreBtn);
+                
+                playerEl.appendChild(controlsEl);
+                playersPanel.appendChild(playerEl);
+            });
+        }
+        
+        // Отрисовка сетки редактирования
+        function renderEditGrid() {
+            if (!editGrid) return;
+            
+            editGrid.innerHTML = '';
+            
+            gameData.categories.forEach((category, categoryIndex) => {
+                const categoryEl = document.createElement('div');
+                categoryEl.className = 'edit-cell';
+                
+                const titleInput = document.createElement('input');
+                titleInput.type = 'text';
+                titleInput.className = 'edit-input';
+                titleInput.value = category.title;
+                titleInput.placeholder = 'Название категории';
+                titleInput.addEventListener('change', (e) => {
+                    gameData.categories[categoryIndex].title = e.target.value;
+                });
+                categoryEl.appendChild(titleInput);
+                
+                category.questions.forEach((question, questionIndex) => {
+                    const valueInput = document.createElement('input');
+                    valueInput.type = 'number';
+                    valueInput.className = 'edit-input';
+                    valueInput.value = question.value;
+                    valueInput.placeholder = 'Стоимость';
+                    valueInput.addEventListener('change', (e) => {
+                        gameData.categories[categoryIndex].questions[questionIndex].value = parseInt(e.target.value);
+                    });
+                    categoryEl.appendChild(valueInput);
+                    
+                    const questionTextarea = document.createElement('textarea');
+                    questionTextarea.className = 'edit-textarea';
+                    questionTextarea.value = question.question;
+                    questionTextarea.placeholder = 'Текст вопроса';
+                    questionTextarea.addEventListener('change', (e) => {
+                        gameData.categories[categoryIndex].questions[questionIndex].question = e.target.value;
+                    });
+                    categoryEl.appendChild(questionTextarea);
+                    
+                    const answerInput = document.createElement('input');
+                    answerInput.type = 'text';
+                    answerInput.className = 'edit-input';
+                    answerInput.value = question.answer;
+                    answerInput.placeholder = 'Правильный ответ';
+                    answerInput.addEventListener('change', (e) => {
+                        gameData.categories[categoryIndex].questions[questionIndex].answer = e.target.value;
+                    });
+                    categoryEl.appendChild(answerInput);
+                });
+                
+                editGrid.appendChild(categoryEl);
+            });
+        }
+        
+        // Отрисовка сетки редактирования игроков
+        function renderPlayersEditGrid() {
+            if (!playersEditGrid) return;
+            
+            playersEditGrid.innerHTML = '';
+            
+            gameData.players.forEach((player, index) => {
+                const playerEl = document.createElement('div');
+                playerEl.className = 'player-edit-item';
+                
+                const nameInput = document.createElement('input');
+                nameInput.type = 'text';
+                nameInput.className = 'edit-input';
+                nameInput.value = player.name;
+                nameInput.placeholder = 'Имя игрока';
+                nameInput.addEventListener('change', (e) => {
+                    gameData.players[index].name = e.target.value;
+                });
+                playerEl.appendChild(nameInput);
+                
+                const scoreInput = document.createElement('input');
+                scoreInput.type = 'number';
+                scoreInput.className = 'edit-input';
+                scoreInput.value = player.score;
+                scoreInput.placeholder = 'Счет';
+                scoreInput.addEventListener('change', (e) => {
+                    gameData.players[index].score = parseInt(e.target.value);
+                });
+                playerEl.appendChild(scoreInput);
+                
+                const removeBtn = document.createElement('button');
+                removeBtn.textContent = 'Удалить игрока';
+                removeBtn.addEventListener('click', () => removePlayer(index));
+                playerEl.appendChild(removeBtn);
+                
+                playersEditGrid.appendChild(playerEl);
+            });
+        }
+        
+        // Показать вопрос (ИЗМЕНЕНО: не помечаем вопрос как использованный при показе)
+        function showQuestion(categoryIndex, questionIndex) {
+            if (!questionModal || !questionText) return;
+            
+            const question = gameData.categories[categoryIndex].questions[questionIndex];
+            gameData.currentQuestion = { categoryIndex, questionIndex };
+            
+            questionText.textContent = question.question;
+            answerInput.value = '';
+            correctAnswer.style.display = 'none';
+            answerError.style.display = 'none';
+            questionModal.style.display = 'flex';
+            
+            // УБРАНО: больше не помечаем вопрос как использованный при показе
+            // gameData.usedQuestions.push({ categoryIndex, questionIndex });
+            // renderGameBoard();
+            // saveToFirebase();
+        }
+        
+        // Проверка ответа (ИЗМЕНЕНО: помечаем вопрос как использованный только после правильного ответа)
+        function checkAnswer() {
+            if (!gameData.currentQuestion || !answerInput) return;
+            
+            const { categoryIndex, questionIndex } = gameData.currentQuestion;
+            const correctAnswerText = gameData.categories[categoryIndex].questions[questionIndex].answer;
+            const userAnswer = answerInput.value.trim();
+            
+            // Скрываем предыдущие сообщения
+            answerError.style.display = 'none';
+            
+            if (userAnswer.toLowerCase() === correctAnswerText.toLowerCase()) {
+                // Правильный ответ
+                const activePlayer = gameData.players.find(player => player.active);
+                if (activePlayer) {
+                    const questionValue = gameData.categories[categoryIndex].questions[questionIndex].value;
+                    activePlayer.score += questionValue;
+                    renderPlayersPanel();
+                    showStatus(`Правильно! ${activePlayer.name} получает ${questionValue} очков!`);
+                }
+                
+                // ДОБАВЛЕНО: помечаем вопрос как использованный только после правильного ответа
+                gameData.usedQuestions.push({ categoryIndex, questionIndex });
+                renderGameBoard();
+                
+                questionModal.style.display = 'none';
+                saveToFirebase(); // Автоматически сохраняем изменения в облако
+            } else {
+                // Неправильный ответ - показываем сообщение об ошибке в модальном окне
+                answerError.style.display = 'block';
+                answerInput.value = '';
+                answerInput.focus();
+            }
+        }
+        
+        // Показать правильный ответ
+        function showCorrectAnswer() {
+            if (!gameData.currentQuestion || !correctAnswer) return;
+            
+            const { categoryIndex, questionIndex } = gameData.currentQuestion;
+            const correctAnswerText = gameData.categories[categoryIndex].questions[questionIndex].answer;
+            
+            correctAnswer.textContent = `Правильный ответ: ${correctAnswerText}`;
+            correctAnswer.style.display = 'block';
+        }
+        
+        // Перейти к следующему вопросу
+        function nextQuestion() {
+            if (questionModal) {
+                questionModal.style.display = 'none';
+            }
+        }
+        
+        // Переключение режима редактирования
+        function toggleEditMode() {
+            if (!editPanel) return;
+            
+            gameData.editMode = !gameData.editMode;
+            
+            if (gameData.editMode) {
+                editPanel.style.display = 'block';
+                renderEditGrid();
+            } else {
+                editPanel.style.display = 'none';
+                renderGameBoard(); // Обновляем игровое поле после редактирования
+                saveToFirebase(); // Сохраняем изменения в облако
+            }
+        }
+        
+        // Переключение режима редактирования игроков
+        function togglePlayersEditMode() {
+            if (!playersEditPanel) return;
+            
+            gameData.playersEditMode = !gameData.playersEditMode;
+            
+            if (gameData.playersEditMode) {
+                playersEditPanel.style.display = 'block';
+                renderPlayersEditGrid();
+            } else {
+                playersEditPanel.style.display = 'none';
+                renderPlayersPanel(); // Обновляем панель игроков после редактирования
+                saveToFirebase(); // Сохраняем изменения в облако
+            }
+        }
+        
+        // Сброс игры
+        function resetGame() {
+            gameData.usedQuestions = [];
+            gameData.players.forEach(player => player.score = 0);
+            renderGameBoard();
+            renderPlayersPanel();
+            saveToFirebase(); // Сохраняем изменения в облако
+            showStatus('Игра сброшена!');
+        }
+        
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            // Инициализация переменных
+            initializeVariables();
+            
+            // Проверка кода игры в URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const codeFromUrl = urlParams.get('code');
+            
+            if (codeFromUrl) {
+                gameCodeInput.value = codeFromUrl;
+                loadFromFirebase(codeFromUrl);
+            } else {
+                // Если кода нет в URL, создаем новую игру
+                createNewGame();
+            }
+            
+            // Отрисовка начального состояния
+            renderGameBoard();
+            renderPlayersPanel();
+            
+            // Назначение обработчиков событий
+            document.getElementById('create-game').addEventListener('click', createNewGame);
+            document.getElementById('join-game').addEventListener('click', () => {
+                if (joinModal) joinModal.style.display = 'flex';
+            });
+            document.getElementById('confirm-join').addEventListener('click', () => {
+                if (gameCodeInput) loadFromFirebase();
+                if (joinModal) joinModal.style.display = 'none';
+            });
+            
+            // Исправленные обработчики для кнопок закрытия
+            if (closeJoinModal) {
+                closeJoinModal.addEventListener('click', () => {
+                    if (joinModal) joinModal.style.display = 'none';
+                });
+            }
+            
+            if (closeModal) {
+                closeModal.addEventListener('click', () => {
+                    if (questionModal) questionModal.style.display = 'none';
+                });
+            }
+            
+            document.getElementById('start-game').addEventListener('click', () => {
+                // Сброс использованных вопросов при начале новой игры
+                gameData.usedQuestions = [];
+                renderGameBoard();
+                showStatus('Игра началась!');
+            });
+            
+            document.getElementById('edit-mode').addEventListener('click', () => {
+                showPasswordModal("editMode");
+            });
+            
+            document.getElementById('edit-players').addEventListener('click', () => {
+                showPasswordModal("editPlayers");
+            });
+            
+            document.getElementById('reset-game').addEventListener('click', resetGame);
+            
+            // Обработчики для модального окна вопроса
+            document.getElementById('submit-answer').addEventListener('click', checkAnswer);
+            document.getElementById('show-answer').addEventListener('click', showCorrectAnswer);
+            document.getElementById('next-question').addEventListener('click', nextQuestion);
+            
+            // Обработчики для режима редактирования
+            document.getElementById('save-changes').addEventListener('click', () => {
+                toggleEditMode();
+                showStatus('Изменения сохранены!');
+            });
+            document.getElementById('cancel-edit').addEventListener('click', toggleEditMode);
+            
+            // Обработчики для редактирования игроков
+            document.getElementById('add-player').addEventListener('click', addPlayer);
+            document.getElementById('save-players').addEventListener('click', () => {
+                togglePlayersEditMode();
+                showStatus('Изменения в игроках сохранены!');
+            });
+            document.getElementById('cancel-players-edit').addEventListener('click', togglePlayersEditMode);
+            
+            // Обработчики для модального окна пароля
+            document.getElementById('submit-password').addEventListener('click', checkPassword);
+            document.getElementById('cancel-password').addEventListener('click', () => {
+                passwordModal.style.display = 'none';
+                passwordInput.value = '';
+                passwordError.style.display = 'none';
+                pendingAction = null;
+            });
+            
+            // Закрытие модальных окон при клике вне их
+            window.addEventListener('click', (e) => {
+                if (e.target === questionModal) {
+                    questionModal.style.display = 'none';
+                }
+                if (e.target === joinModal) {
+                    joinModal.style.display = 'none';
+                }
+                if (e.target === passwordModal) {
+                    passwordModal.style.display = 'none';
+                    passwordInput.value = '';
+                    passwordError.style.display = 'none';
+                    pendingAction = null;
+                }
+            });
+            
+            // Обработка Enter в поле ответа
+            if (answerInput) {
+                answerInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        checkAnswer();
+                    }
+                });
+            }
+            
+            // Обработка Enter в поле пароля
+            if (passwordInput) {
+                passwordInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        checkPassword();
+                    }
+                });
+            }
+            
+            // Обработка Enter в поле кода игры
+            if (gameCodeInput) {
+                gameCodeInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        loadFromFirebase();
+                        if (joinModal) joinModal.style.display = 'none';
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
